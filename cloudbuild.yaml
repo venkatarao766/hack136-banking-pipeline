@@ -25,6 +25,7 @@ steps:
           gcloud storage cp scripts/end_to_end_pipeline.py "$${DAG_PREFIX}/end_to_end_pipeline.py"
         fi
 
+
   - name: gcr.io/cloud-builders/gcloud
     id: trigger-dag
     waitFor: ["sync-dags"]
