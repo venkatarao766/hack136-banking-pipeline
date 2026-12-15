@@ -5,7 +5,9 @@ steps:
     args:
       - -ceu
       - |
-        gcloud storage cp scripts/load_interleaved_bronze.py gs://hack136/scripts/load_interleaved_bronze.py
+        ls -la
+        ls -la scripts || true
+        gcloud storage cp "scripts/*.py" gs://hack136/scripts/
 
   - name: gcr.io/cloud-builders/gcloud
     id: sync-dags
