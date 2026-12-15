@@ -5,8 +5,6 @@ steps:
     args:
       - -ceu
       - |
-        ls -la
-        ls -la scripts || true
         gcloud storage cp "scripts/*.py" gs://hack136/scripts/
 
   - name: gcr.io/cloud-builders/gcloud
@@ -20,7 +18,12 @@ steps:
           --project=project-437b3d91-7f41-4318-ad5 \
           --location=us-east4 \
           --format="value(config.dagGcsPrefix)")
-        gcloud storage cp -r dags/* "$${DAG_PREFIX}/"
+        if [ -d "dags" ] && [ -n "$$(ls -A dags 2>/dev/null)" ]; then
+          gcloud storage cp -r dags/* "$${DAG_PREFIX}/"
+        fi
+        if [ -f "scripts/end_to_end_pipeline.py" ]; then
+          gcloud storage cp scripts/end_to_end_pipeline.py "$${DAG_PREFIX}/end_to_end_pipeline.py"
+        fi
 
   - name: gcr.io/cloud-builders/gcloud
     id: trigger-dag
