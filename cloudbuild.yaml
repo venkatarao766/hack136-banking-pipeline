@@ -25,7 +25,6 @@ steps:
           gcloud storage cp scripts/end_to_end_pipeline.py "$${DAG_PREFIX}/end_to_end_pipeline.py"
         fi
 
-
   - name: gcr.io/cloud-builders/gcloud
     id: trigger-dag
     waitFor: ["sync-dags"]
@@ -33,8 +32,19 @@ steps:
     args:
       - -ceu
       - |
-        sleep 15
+        DAG_ID="bankeval_customer_transactions_medallion"
+        for i in 1 2 3 4 5 6; do
+          if gcloud composer environments run hack136 \
+            --project=project-437b3d91-7f41-4318-ad5 \
+            --location=us-east4 \
+            dags trigger -- "$${DAG_ID}"; then
+            exit 0
+          fi
+          echo "Waiting for Airflow scheduler to parse DAG (attempt $${i}/6)..."
+          sleep 15
+        done
         gcloud composer environments run hack136 \
           --project=project-437b3d91-7f41-4318-ad5 \
           --location=us-east4 \
-          dags trigger -- banking_interleaved_bronze_pipeline
+          dags list-import-errors -- || true
+        exit 1
