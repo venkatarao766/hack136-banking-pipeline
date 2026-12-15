@@ -14,11 +14,11 @@ steps:
     args:
       - -ceu
       - |
-        DAG_PREFIX=$(gcloud composer environments describe hack136 \
+        DAG_PREFIX=$$(gcloud composer environments describe hack136 \
           --project=project-437b3d91-7f41-4318-ad5 \
           --location=us-east4 \
           --format="value(config.dagGcsPrefix)")
-        gcloud storage cp -r dags/* "${DAG_PREFIX}/"
+        gcloud storage cp -r dags/* "$${DAG_PREFIX}/"
 
   - name: gcr.io/cloud-builders/gcloud
     id: trigger-dag
